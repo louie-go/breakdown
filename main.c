@@ -191,10 +191,10 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
     float horizon = 0.5*SCREEN_HEIGHT
       + FOCAL_LENGTH*tanf(player.pitch);
 
-    int32_t wall_start = fminf(
-      SCREEN_HEIGHT, fmaxf(0, ceilf(horizon-half_height - 0.5f)));
-    int32_t wall_end = fminf(
-      SCREEN_HEIGHT, fmaxf(0, ceilf(horizon+half_height - 0.5f)));
+    int32_t wall_start = ceilf(fminf(
+      SCREEN_HEIGHT, fmaxf(0, horizon-half_height - 0.5f)));
+    int32_t wall_end = ceilf(fminf(
+      SCREEN_HEIGHT, fmaxf(0, horizon+half_height - 0.5f)));
 
     float brightness = expf(-wall.distance * 0.50f);
 
@@ -334,6 +334,7 @@ int main(void) {
 
     if (!SDL_LockTexture(texture, NULL, &pixels, &pitch)) {
       SDL_Log("SDL_LockTexture: %s\n", SDL_GetError());
+      previous_time = SDL_GetPerformanceCounter();
       continue;
     }
 
