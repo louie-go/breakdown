@@ -105,12 +105,14 @@ struct {
  *  RUNTIME CONSTANTS   *
  ************************/
 float CAMERA_PLANE_LENGTH,
-      SCREEN_STEP, SCREEN_POSITION;
+      SCREEN_STEP, SCREEN_POSITION,
+      FOCAL_LENGTH;
 
 void setup_constants(void) {
   CAMERA_PLANE_LENGTH = tanf(0.5f*FOV * PI/180.0f);
   SCREEN_STEP = 2.0f / SCREEN_WIDTH;
   SCREEN_POSITION = -1.0f + 0.5f*SCREEN_STEP;
+  FOCAL_LENGTH = 0.5f*SCREEN_WIDTH / CAMERA_PLANE_LENGTH;
 }
 
 /************************
@@ -187,9 +189,9 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
     float wall_height = 0.5*SCREEN_WIDTH / wall.distance * WALL_HEIGHT_SCALE;
     float half_height = 0.5*wall_height;
     float horizon = 0.5*SCREEN_HEIGHT
-      + SCREEN_HEIGHT*tanf(player.pitch);
+      + FOCAL_LENGTH*SCREEN_HEIGHT*tanf(player.pitch);
 
-    int32_t wall_start = floorf(horizon-half_height - 0.5f);
+    int32_t wall_start = ceilf(horizon-half_height - 0.5f);
     int32_t wall_end = ceilf(horizon+half_height - 0.5f);
  
     if (wall_start < 0) wall_start = 0;
