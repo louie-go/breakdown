@@ -16,8 +16,8 @@
 #define SCREEN_WIDTH  320
 #define SCREEN_HEIGHT 240
 
-#define SCENE_WIDTH  10
-#define SCENE_HEIGHT 10
+#define SCENE_WIDTH  5
+#define SCENE_HEIGHT 8
 
 #define MOVEMENT_SPEED 3.0f
 #define ROTATION_SPEED 2.0f
@@ -54,16 +54,11 @@ enum {
 };
 
 cell_t scene[SCENE_WIDTH][SCENE_HEIGHT] = {
-  {CELL_EMPTY, CELL_FULL, CELL_EMPTY, CELL_FULL, CELL_EMPTY, CELL_FULL, CELL_EMPTY, CELL_FULL, CELL_EMPTY, CELL_FULL},
-  {CELL_FULL, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY},
-  {CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_FULL},
-  {CELL_FULL, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY},
-  {CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_FULL},
-  {CELL_FULL, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY},
-  {CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_FULL},
-  {CELL_FULL, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY},
-  {CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_EMPTY, CELL_FULL},
-  {CELL_FULL, CELL_EMPTY, CELL_FULL, CELL_EMPTY, CELL_FULL, CELL_EMPTY, CELL_FULL, CELL_EMPTY, CELL_FULL, CELL_EMPTY},
+  {CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL},
+  {CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
+  {CELL_FULL, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
+  {CELL_EMPTY,CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
+  {CELL_EMPTY, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL},
 };
 
 /************************
@@ -74,8 +69,8 @@ struct {
   uvec2_t cell;
   float yaw, pitch;
 } player = {
-  .position = {5.5, 5.5},
-  .cell = {5, 5},
+  .position = {1.5, 1.5},
+  .cell = {1, 1},
   .yaw = 0, .pitch = 0,
 };
 
@@ -90,7 +85,8 @@ void setup_constants(void) {
   CAMERA_PLANE_LENGTH = tanf(0.5f * FOV);
   SCREEN_STEP = 2.0f / SCREEN_WIDTH;
   SCREEN_POSITION = -1.0f + 0.5f*SCREEN_STEP;
-  PROJECTION_SCALE = 0.5f * SCREEN_HEIGHT;
+  PROJECTION_SCALE = 0.75 * SCREEN_HEIGHT;
+  // PROJECTION_SCALE = 1.25 * SCREEN_HEIGHT;
 }
 
 /************************
@@ -108,7 +104,6 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
   const int stride = pitch / sizeof(color_t);
 
   const fvec2_t position = player.position;
-
   const fvec2_t camera_plane = {
     -camera_direction.y * CAMERA_PLANE_LENGTH,
     camera_direction.x * CAMERA_PLANE_LENGTH};
@@ -165,10 +160,13 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
 
     if (!wall.hit) continue;
 
-    int32_t wall_height = fminf(SCREEN_HEIGHT, PROJECTION_SCALE/wall.distance);
-    int32_t horizon = SCREEN_HEIGHT/2 + PROJECTION_SCALE*tanf(player.pitch);
-    int32_t wall_start = horizon - wall_height/2;
-    int32_t wall_end = wall_start + wall_height;
+    float wall_height = PROJECTION_SCALE/wall.distance;
+    float half_height = 0.5*wall_height;
+    float horizon = 0.5*SCREEN_HEIGHT
+      + PROJECTION_SCALE*tanf(player.pitch);
+
+    int32_t wall_start = floorf(horizon - half_height);
+    int32_t wall_end = ceilf(horizon + half_height);
  
     if (wall_start < 0) wall_start = 0;
     if (wall_end > SCREEN_HEIGHT) wall_end = SCREEN_HEIGHT;
@@ -240,7 +238,7 @@ void handle_input(const fvec2_t direction, const float delta_time) {
   player.yaw = fmodf(
     player.yaw + ROTATION_SPEED*rotation.x * delta_time, 2.0f*PI);
   if (player.yaw < 0)
-    player.yaw += 2.0f*PI + player.yaw;
+    player.yaw = 2.0f*PI + player.yaw;
   player.pitch = fminf(
     MAX_PITCH, fmaxf(-MAX_PITCH,
     player.pitch + ROTATION_SPEED*rotation.y * delta_time));
