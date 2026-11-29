@@ -17,7 +17,9 @@
 #define SCREEN_HEIGHT 240
 
 #define SCENE_WIDTH  5
-#define SCENE_HEIGHT 8
+#define SCENE_HEIGHT 7 
+
+#define WALL_HEIGHT_SCALE 1
 
 #define MOVEMENT_SPEED 3.0f
 #define ROTATION_SPEED 2.0f
@@ -76,11 +78,11 @@ enum {
 };
 
 cell_t scene[SCENE_WIDTH][SCENE_HEIGHT] = {
-  {CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL},
-  {CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
-  {CELL_FULL, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
-  {CELL_EMPTY,CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
-  {CELL_EMPTY, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL},
+  {CELL_FULL,  CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL},
+  {CELL_EMPTY, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
+  {CELL_FULL,  CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
+  {CELL_EMPTY, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
+  {CELL_EMPTY, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL},
 };
 
 /************************
@@ -100,15 +102,12 @@ struct {
  *  RUNTIME CONSTANTS   *
  ************************/
 float CAMERA_PLANE_LENGTH,
-      SCREEN_STEP, SCREEN_POSITION,
-      PROJECTION_SCALE;
+      SCREEN_STEP, SCREEN_POSITION;
 
 void setup_constants(void) {
-  CAMERA_PLANE_LENGTH = tanf(0.5f * FOV);
+  CAMERA_PLANE_LENGTH = tanf(0.5f*FOV * PI/180.0f);
   SCREEN_STEP = 2.0f / SCREEN_WIDTH;
   SCREEN_POSITION = -1.0f + 0.5f*SCREEN_STEP;
-  PROJECTION_SCALE = 0.75 * SCREEN_HEIGHT;
-  // PROJECTION_SCALE = 1.25 * SCREEN_HEIGHT;
 }
 
 /************************
@@ -133,8 +132,8 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
     camera_plane.x * SCREEN_STEP,
     camera_plane.y * SCREEN_STEP};
   fvec2_t ray_direction = {
-    camera_direction.x + camera_plane.x * SCREEN_POSITION,
-    camera_direction.y + camera_plane.y * SCREEN_POSITION};
+    camera_direction.x + SCREEN_POSITION*camera_plane.x,
+    camera_direction.y + SCREEN_POSITION*camera_plane.y};
 
   for (int x = 0; x < SCREEN_WIDTH; x++) {
     uvec2_t cell = player.cell;
@@ -158,7 +157,7 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
     while (true) {
       if (side_distance.x < side_distance.y) {
         cell.x += cell_step.x;
-        if (cell.x >= SCENE_WIDTH || cell.y >= SCENE_HEIGHT) { wall.hit = false; break; }
+       if (cell.x >= SCENE_WIDTH || cell.y >= SCENE_HEIGHT) { wall.hit = false; break; }
         if (scene[cell.x][cell.y] != CELL_EMPTY) { wall = (struct wall_t){
           .distance = side_distance.x,
           .face = ray_direction.x > 0 ?
@@ -182,13 +181,13 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
 
     if (!wall.hit) continue;
 
-    float wall_height = PROJECTION_SCALE/wall.distance;
+    float wall_height = 0.5*SCREEN_WIDTH / wall.distance * WALL_HEIGHT_SCALE;
     float half_height = 0.5*wall_height;
     float horizon = 0.5*SCREEN_HEIGHT
-      + PROJECTION_SCALE*tanf(player.pitch);
+      + SCREEN_HEIGHT*tanf(player.pitch);
 
-    int32_t wall_start = floorf(horizon - half_height);
-    int32_t wall_end = ceilf(horizon + half_height);
+    int32_t wall_start = floorf(horizon-half_height - 0.5f);
+    int32_t wall_end = ceilf(horizon+half_height - 0.5f);
  
     if (wall_start < 0) wall_start = 0;
     if (wall_end > SCREEN_HEIGHT) wall_end = SCREEN_HEIGHT;
