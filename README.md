@@ -10,7 +10,6 @@ This game is a game about breaking down the psychology of a narcissist through b
 
 ## To-do
 - [ ] Implement texture atlases for floor, wall, and ceiling textures.
-- [ ] Make a scene editor.
 - [ ] Implement Doom's BSP engine. **Still under review**
 
 ## Acts
