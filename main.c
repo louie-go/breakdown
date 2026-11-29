@@ -28,6 +28,28 @@
  *        COLOR         *
  ************************/
 typedef uint32_t color_t;
+static inline color_t new_color(uint8_t red, uint8_t green, uint8_t blue) {
+  return red | green<<8 | blue<<16;
+}
+
+static inline uint8_t color_red(color_t color) {
+  return color & 0xFF;
+}
+
+static inline uint8_t color_green(color_t color) {
+  return color>>8 & 0xFF;
+}
+
+static inline uint8_t color_blue(color_t color) {
+  return color >> 16;
+}
+
+static inline color_t shade_color(color_t color, float brightness) {
+  return new_color(
+    brightness*color_red(color),
+    brightness*color_green(color),
+    brightness*color_blue(color));
+}
 
 /************************
  *       VECTORS        *
@@ -171,13 +193,11 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
     if (wall_start < 0) wall_start = 0;
     if (wall_end > SCREEN_HEIGHT) wall_end = SCREEN_HEIGHT;
 
+    float brightness = expf(-wall.distance * 0.50f);
+
     color_t *row = pixels + stride*wall_start + x;
-    if (wall.face == FACE_NORTH || wall.face == FACE_SOUTH)
-      for (int y = wall_start; y < wall_end; y++, row += stride)
-        *row = 0x101010;
-    else
-      for (int y = wall_start; y < wall_end; y++, row += stride)
-        *row = 0x121212;
+    for (int y = wall_start; y < wall_end; y++, row += stride)
+      *row = shade_color(0x777777, brightness);
   }
 }
 
