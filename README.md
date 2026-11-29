@@ -8,6 +8,11 @@ This game is a game about breaking down the psychology of a narcissist through b
 - SDL3 via `pkg-config`
 - `make`
 
+## To-do
+- [ ] Implement texture atlases for floor, wall, and ceiling textures.
+- [ ] Make an editor.
+- [ ] Implement Doom's BSP engine. **Still under review**
+
 ## Acts
 ### Act I: Liberty
 - Chapter I: Prologue
