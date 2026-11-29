@@ -191,11 +191,10 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
     float horizon = 0.5*SCREEN_HEIGHT
       + FOCAL_LENGTH*tanf(player.pitch);
 
-    int32_t wall_start = ceilf(horizon-half_height - 0.5f);
-    int32_t wall_end = ceilf(horizon+half_height - 0.5f);
- 
-    if (wall_start < 0) wall_start = 0;
-    if (wall_end > SCREEN_HEIGHT) wall_end = SCREEN_HEIGHT;
+    int32_t wall_start = fminf(
+      SCREEN_HEIGHT, fmaxf(0, ceilf(horizon-half_height - 0.5f)));
+    int32_t wall_end = fminf(
+      SCREEN_HEIGHT, fmaxf(0, ceilf(horizon+half_height - 0.5f)));
 
     float brightness = expf(-wall.distance * 0.50f);
 
