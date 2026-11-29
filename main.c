@@ -3,6 +3,7 @@
  ************************/
 #include <math.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -19,7 +20,7 @@
 #define SCENE_WIDTH  5
 #define SCENE_HEIGHT 7 
 
-#define WALL_HEIGHT_SCALE 1
+#define WALL_HEIGHT_SCALE 2
 
 #define MOVEMENT_SPEED 3.0f
 #define ROTATION_SPEED 2.0f
@@ -287,8 +288,13 @@ int main(void) {
     SDL_Quit();
     return 1;
   }
-  SDL_SetRenderLogicalPresentation(renderer,
-    SCREEN_WIDTH, SCREEN_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX);
+  if (!SDL_SetRenderLogicalPresentation(renderer,
+    SCREEN_WIDTH, SCREEN_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX)) {
+    SDL_Log("SDL_SetRenderLogicalPresentation: %s\n", SDL_GetError());
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+  }
 
   SDL_Texture *texture = SDL_CreateTexture(renderer,
     SDL_PIXELFORMAT_RGBX32, SDL_TEXTUREACCESS_STREAMING,
@@ -338,8 +344,8 @@ int main(void) {
     SDL_RenderPresent(renderer);
 
     const Uint64 current_time = SDL_GetPerformanceCounter();
-    const double delta_time = (current_time-previous_time)
-      / frequency;
+    const double delta_time = fmin(0.05, (current_time-previous_time)
+      / frequency);
     previous_time = current_time;
 
 #ifndef DNDEBUG
