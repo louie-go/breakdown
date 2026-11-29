@@ -189,7 +189,7 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
     float wall_height = 0.5*SCREEN_WIDTH / wall.distance * WALL_HEIGHT_SCALE;
     float half_height = 0.5*wall_height;
     float horizon = 0.5*SCREEN_HEIGHT
-      + FOCAL_LENGTH*SCREEN_HEIGHT*tanf(player.pitch);
+      + FOCAL_LENGTH*tanf(player.pitch);
 
     int32_t wall_start = ceilf(horizon-half_height - 0.5f);
     int32_t wall_end = ceilf(horizon+half_height - 0.5f);
@@ -298,6 +298,7 @@ int main(void) {
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     SDL_Quit();
+    return 1;
   }
 
   SDL_Texture *texture = SDL_CreateTexture(renderer,
