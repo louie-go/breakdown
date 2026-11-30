@@ -15,11 +15,11 @@
  ************************/
 #define PI 3.14159265358979323846f
 
-#define SCREEN_WIDTH  640
-#define SCREEN_HEIGHT 480
+#define SCREEN_WIDTH  320
+#define SCREEN_HEIGHT 240
 
-#define SCENE_WIDTH  8
-#define SCENE_HEIGHT 11
+#define SCENE_WIDTH  11
+#define SCENE_HEIGHT 8
 
 // NOTE: scales wall height relative to wall_width
 // in this case, wall height is 4x wall width
@@ -34,7 +34,7 @@
 #define FOG_COLOR         0x000000
 #define VIGNETTE_STRENGTH 0.35f
 #define VIGNETTE_COLOR    0x000000
-#define DITHER_STRENGTH   0.05f
+#define DITHER_STRENGTH   0.012f
 
 /************************
  *        COLOR         *
@@ -91,14 +91,14 @@ enum {
   CELL_EMPTY,
 };
 
-cell_t scene[SCENE_WIDTH][SCENE_HEIGHT] = {
+static const cell_t scene[SCENE_HEIGHT][SCENE_WIDTH] = {
   {CELL_FULL, CELL_FULL ,CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL},
+  {CELL_FULL, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
+  {CELL_FULL, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
+  {CELL_FULL, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
+  {CELL_FULL, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
   {CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
   {CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
-  {CELL_FULL, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
-  {CELL_FULL, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
-  {CELL_FULL, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
-  {CELL_FULL, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
   {CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL},
 };
 
@@ -110,15 +110,15 @@ struct {
   uvec2_t cell;
   float yaw, pitch;
 } player = {
-  .position = {1.5, 1.5},
-  .cell = {1, 1},
+  .position = {0.5, 5.5},
+  .cell = {0, 5},
   .yaw = 0, .pitch = 0,
 };
 
 /************************
  *  RUNTIME CONSTANTS   *
  ************************/
-float CAMERA_PLANE_LENGTH,
+static float CAMERA_PLANE_LENGTH,
       SCREEN_STEP, SCREEN_POSITION,
       FOCAL_LENGTH;
 
@@ -132,15 +132,19 @@ void setup_constants(void) {
 /************************
  *   BAYER DITHERING    *
  ************************/
-static const uint8_t bayer_matrix[4][4] = {
-  { 0, 8, 2,10},
-  {12, 4,14, 6},
-  { 3,11, 1, 9},
-  {15, 7,13, 5},
+static const uint8_t bayer_matrix[8][8] = {
+  { 0,32, 8,40, 2,34,10,42},
+  {48,16,56,24,50,18,58,26},
+  {12,44, 4,36,14,46, 6,38},
+  {60,28,52,20,62,30,54,22},
+  { 3,35,11,43, 1,33, 9,41},
+  {51,19,59,27,49,17,57,25},
+  {15,47, 7,39,13,45, 5,37},
+  {63,31,55,23,61,29,53,21}
 };
 
 static inline float bayer_dither(uint16_t x, uint16_t y) {
-  return (bayer_matrix[y&3][x&3]+0.5f)/16.0f - 0.5f;
+  return (bayer_matrix[y&7][x&7]+0.5f)/64.0f - 0.5f;
 }
 
 /************************
@@ -193,7 +197,7 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
         cell.x += cell_step.x;
         if (cell.x >= SCENE_WIDTH || cell.y >= SCENE_HEIGHT
           || side_distance.x > MAX_RAY_DISTANCE) { wall.valid = false; break; }
-        if (scene[cell.x][cell.y] != CELL_EMPTY) { wall = (struct wall_t){
+        if (scene[cell.y][cell.x] != CELL_EMPTY) { wall = (struct wall_t){
           .hit = (fvec2_t){
             position.x + side_distance.x*ray_direction.x,
             position.y + side_distance.y*ray_direction.x},
@@ -206,7 +210,7 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
         cell.y += cell_step.y;
         if (cell.x >= SCENE_WIDTH || cell.y >= SCENE_HEIGHT
           || side_distance.y > MAX_RAY_DISTANCE) { wall.valid = false; break; }
-        if (scene[cell.x][cell.y] != CELL_EMPTY) { wall = (struct wall_t){
+        if (scene[cell.y][cell.x] != CELL_EMPTY) { wall = (struct wall_t){
           .hit = (fvec2_t){
             position.x + side_distance.x*ray_direction.y,
             position.y + side_distance.y*ray_direction.y},
@@ -242,9 +246,8 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
         * wall.distance
         / (0.5f*SCREEN_WIDTH);
       float distance = sqrtf(
-        wall.euclidean_distance*wall.euclidean_distance +
-        dz*dz);
-      // float fog = expf(-powf(FOG_STRENGTH*distance, 2.0f));
+        wall.euclidean_distance*wall.euclidean_distance
+        + dz*dz);
       float fog = expf(-powf(FOG_STRENGTH * distance, 2.0f)); // more aggressive
 
       float dx = (x - 0.5f*SCREEN_WIDTH)  / SCREEN_HEIGHT;
@@ -257,7 +260,8 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
       float vignette_dithered = fminf(1.0f, fmaxf(0.0f,
         vignette + DITHER_STRENGTH*dither));
 
-      *row = lerp_color(FOG_COLOR, 0x777777, fog_dithered);
+      *row = lerp_color(FOG_COLOR,
+        0x777777, fog_dithered);
       *row = lerp_color(VIGNETTE_COLOR, *row, vignette_dithered);
     }
   }
@@ -299,11 +303,11 @@ void handle_input(const fvec2_t direction, const float delta_time) {
     player.position.y + MOVEMENT_SPEED*movement.y * delta_time};
   uvec2_t new_cell = {new_position.x, new_position.y};
   if (new_position.x >= 0 && new_position.x < SCENE_WIDTH
-    && scene[new_cell.x][player.cell.y] == CELL_EMPTY) {
+    && scene[player.cell.y][new_cell.x] == CELL_EMPTY) {
     player.position.x = new_position.x; player.cell.x = new_cell.x;
   }
   if (new_position.y >= 0 && new_position.y < SCENE_HEIGHT
-    && scene[player.cell.x][new_cell.y] == CELL_EMPTY) {
+    && scene[new_cell.y][player.cell.x] == CELL_EMPTY) {
     player.position.y = new_position.y; player.cell.y = new_cell.y;
   }
 
