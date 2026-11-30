@@ -239,10 +239,12 @@ void handle_input(const fvec2_t direction, const float delta_time) {
     player.position.x + MOVEMENT_SPEED*movement.x * delta_time,
     player.position.y + MOVEMENT_SPEED*movement.y * delta_time};
   uvec2_t new_cell = {new_position.x, new_position.y};
-  if (scene[new_cell.x][player.cell.y] == CELL_EMPTY) {
+  if (new_position.x >= 0 && new_position.x < SCENE_WIDTH
+    && scene[new_cell.x][player.cell.y] == CELL_EMPTY) {
     player.position.x = new_position.x; player.cell.x = new_cell.x;
   }
-  if (scene[player.cell.x][new_cell.y] == CELL_EMPTY) {
+  if (new_position.y >= 0 && new_position.y < SCENE_HEIGHT
+    && scene[player.cell.x][new_cell.y] == CELL_EMPTY) {
     player.position.y = new_position.y; player.cell.y = new_cell.y;
   }
 
