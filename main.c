@@ -81,11 +81,11 @@ enum {
 };
 
 cell_t scene[SCENE_WIDTH][SCENE_HEIGHT] = {
-  {CELL_FULL,  CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL},
-  {CELL_EMPTY, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
-  {CELL_FULL,  CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
-  {CELL_EMPTY, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
-  {CELL_EMPTY, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL},
+  {CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL},
+  {CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
+  {CELL_FULL, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
+  {CELL_FULL, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
+  {CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL},
 };
 
 /************************
@@ -235,10 +235,16 @@ void handle_input(const fvec2_t direction, const float delta_time) {
     movement = (fvec2_t){
       movement.x/movement_length, movement.y/movement_length};
 
-  player.position = (fvec2_t){
+  fvec2_t new_position = {
     player.position.x + MOVEMENT_SPEED*movement.x * delta_time,
     player.position.y + MOVEMENT_SPEED*movement.y * delta_time};
-  player.cell = (uvec2_t){player.position.x, player.position.y};
+  uvec2_t new_cell = {new_position.x, new_position.y};
+  if (scene[new_cell.x][player.cell.y] == CELL_EMPTY) {
+    player.position.x = new_position.x; player.cell.x = new_cell.x;
+  }
+  if (scene[player.cell.x][new_cell.y] == CELL_EMPTY) {
+    player.position.y = new_position.y; player.cell.y = new_cell.y;
+  }
 
   fvec2_t rotation = {0};
   if (keys[SDL_SCANCODE_UP])
