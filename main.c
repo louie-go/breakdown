@@ -236,7 +236,6 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
     ray_direction.x += ray_direction_step.x;
     ray_direction.y += ray_direction_step.y;
 
-    if (!wall.valid) continue;
 
     float wall_height = 0.5*SCREEN_WIDTH / wall.distance * WALL_HEIGHT_SCALE;
     float half_height = 0.5*wall_height;
@@ -249,12 +248,34 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
       SCREEN_HEIGHT, fmaxf(0, horizon+half_height - 0.5f)));
 
     fvec2_t texture;
+
+    color_t *row = pixels + x;
+    for (uint16_t y = 0; y < wall_start; y++, row += stride) {
+      float row_distance =
+        WALL_HEIGHT_SCALE*0.25f*SCREEN_WIDTH / (horizon-(y+0.5f));
+      fvec2_t world = {
+        position.x + row_distance*ray_direction.x,
+        position.y + row_distance*ray_direction.y};
+
+      texture = (fvec2_t){
+        world.x - floorf(world.x),
+        world.y - floorf(world.y)};
+
+      float distance = row_distance
+        * hypotf(ray_direction.x, ray_direction.y);
+      float fog = expf(-powf(FOG_STRENGTH*distance, 2.0f));
+
+      *row = lerp_color(FOG_COLOR,
+        TEXTURE[(uint16_t)(TEXTURE_HEIGHT*texture.y)][(uint16_t)(TEXTURE_WIDTH*texture.x)], fog);
+    }
+
+    if (!wall.valid) continue;
+
     if (wall.face == FACE_EAST || wall.face == FACE_WEST)
       texture.x = fminf(1.0f, fmaxf(0.0f, wall.hit.y-floorf(wall.hit.y)));
     else
       texture.x = fminf(1.0f, fmaxf(0.0f, wall.hit.x-floorf(wall.hit.x)));
 
-    color_t *row = pixels + stride*wall_start + x;
     for (uint16_t y = wall_start; y < wall_end; y++, row += stride) {
       float dz = (horizon - (y+0.5f))
         * wall.distance
@@ -276,7 +297,7 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
 
       texture.y = fminf(1.0f, fmaxf(0.0f, (y+0.5f-(horizon-half_height))/wall_height));
       *row = lerp_color(FOG_COLOR,
-        TEXTURE[(int)(TEXTURE_HEIGHT*texture.y)][(int)(TEXTURE_WIDTH*texture.x)], fog_dithered);
+        TEXTURE[(uint16_t)(TEXTURE_HEIGHT*texture.y)][(uint16_t)(TEXTURE_WIDTH*texture.x)], fog_dithered);
       *row = lerp_color(VIGNETTE_COLOR, *row, vignette_dithered);
     }
   }
