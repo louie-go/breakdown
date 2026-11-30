@@ -22,7 +22,7 @@
 #define SCENE_HEIGHT 11
 
 // NOTE: scales wall height relative to wall_width
-// in this case, wall height is 2x wall width
+// in this case, wall height is 4x wall width
 #define WALL_HEIGHT_SCALE 4.0f
 
 #define MOVEMENT_SPEED    6.0f
