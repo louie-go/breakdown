@@ -30,7 +30,7 @@
 #define MAX_PITCH         0.6f
 #define FOV               90.0f
 #define MAX_RAY_DISTANCE  8.0f
-#define FOG_STRENGTH      0.23f
+#define FOG_STRENGTH      0.235f
 #define FOG_COLOR         0x000000
 #define VIGNETTE_STRENGTH 1.2f
 #define VIGNETTE_COLOR    0x000000
