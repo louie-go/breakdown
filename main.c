@@ -29,10 +29,10 @@
 #define ROTATION_SPEED    4.0f
 #define MAX_PITCH         0.6f
 #define FOV               90.0f
-#define MAX_RAY_DISTANCE  8.5f
-#define FOG_STRENGTH      0.235f
+#define MAX_RAY_DISTANCE  7.8f
+#define FOG_STRENGTH      0.25f
 #define FOG_COLOR         0x000000
-#define VIGNETTE_STRENGTH 1.2f
+#define VIGNETTE_STRENGTH 0.35f
 #define VIGNETTE_COLOR    0x000000
 #define DITHER_STRENGTH   0.05f
 
@@ -182,31 +182,38 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
       ray_direction.y > 0 ? 1 : -1};
 
     struct wall_t {
-      float  distance, euclidean_distance;
-      face_t face;
-      bool   hit;
+      fvec2_t hit;
+      float   distance, euclidean_distance;
+      face_t  face;
+      bool    valid;
     } wall;
 
     while (true) {
       if (side_distance.x < side_distance.y) {
         cell.x += cell_step.x;
         if (cell.x >= SCENE_WIDTH || cell.y >= SCENE_HEIGHT
-          || side_distance.x > MAX_RAY_DISTANCE) { wall.hit = false; break; }
+          || side_distance.x > MAX_RAY_DISTANCE) { wall.valid = false; break; }
         if (scene[cell.x][cell.y] != CELL_EMPTY) { wall = (struct wall_t){
+          .hit = (fvec2_t){
+            position.x + side_distance.x*ray_direction.x,
+            position.y + side_distance.y*ray_direction.x},
           .distance = side_distance.x,
           .face = ray_direction.x > 0 ?
             FACE_WEST : FACE_EAST,
-          .hit = true}; break; }
+          .valid = true}; break; }
         side_distance.x += delta_distance.x;
       } else {
         cell.y += cell_step.y;
         if (cell.x >= SCENE_WIDTH || cell.y >= SCENE_HEIGHT
-          || side_distance.y > MAX_RAY_DISTANCE) { wall.hit = false; break; }
+          || side_distance.y > MAX_RAY_DISTANCE) { wall.valid = false; break; }
         if (scene[cell.x][cell.y] != CELL_EMPTY) { wall = (struct wall_t){
+          .hit = (fvec2_t){
+            position.x + side_distance.x*ray_direction.y,
+            position.y + side_distance.y*ray_direction.y},
           .distance = side_distance.y,
           .face = ray_direction.y > 0 ?
             FACE_NORTH : FACE_SOUTH,
-          .hit = true}; break; }
+          .valid = true}; break; }
         side_distance.y += delta_distance.y;
       }
     }
@@ -217,7 +224,7 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
     ray_direction.x += ray_direction_step.x;
     ray_direction.y += ray_direction_step.y;
 
-    if (!wall.hit) continue;
+    if (!wall.valid) continue;
 
     float wall_height = 0.5*SCREEN_WIDTH / wall.distance * WALL_HEIGHT_SCALE;
     float half_height = 0.5*wall_height;
@@ -229,13 +236,20 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
     uint16_t wall_end = ceilf(fminf(
       SCREEN_HEIGHT, fmaxf(0, horizon+half_height - 0.5f)));
 
-    float fog = expf(-powf(FOG_STRENGTH*wall.euclidean_distance, 2.0f));
-
     color_t *row = pixels + stride*wall_start + x;
     for (uint16_t y = wall_start; y < wall_end; y++, row += stride) {
+      float dz = (horizon - (y+0.5f))
+        * wall.distance
+        / (0.5f*SCREEN_WIDTH);
+      float distance = sqrtf(
+        wall.euclidean_distance*wall.euclidean_distance +
+        dz*dz);
+      // float fog = expf(-powf(FOG_STRENGTH*distance, 2.0f));
+      float fog = expf(-powf(FOG_STRENGTH * distance, 2.0f)); // more aggressive
+
       float dx = (x - 0.5f*SCREEN_WIDTH)  / SCREEN_HEIGHT;
       float dy = (y - 0.5f*SCREEN_HEIGHT) / SCREEN_HEIGHT;
-      float vignette = expf(-powf(VIGNETTE_STRENGTH * (dx*dx + dy*dy), 2.0f));
+      float vignette = expf(-VIGNETTE_STRENGTH*sqrtf(dx*dx + dy*dy));
 
       float dither = bayer_dither(x, y);
       float fog_dithered = fminf(1.0f, fmaxf(0.0f,
