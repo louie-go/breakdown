@@ -206,9 +206,9 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
     float horizon = 0.5*SCREEN_HEIGHT
       + FOCAL_LENGTH*tanf(player.pitch);
 
-    int32_t wall_start = ceilf(fminf(
+    uint16_t wall_start = ceilf(fminf(
       SCREEN_HEIGHT, fmaxf(0, horizon-half_height - 0.5f)));
-    int32_t wall_end = ceilf(fminf(
+    uint16_t wall_end = ceilf(fminf(
       SCREEN_HEIGHT, fmaxf(0, horizon+half_height - 0.5f)));
 
     float fog = expf(-powf(FOG_STRENGTH*wall.distance, 2.0f));
