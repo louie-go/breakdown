@@ -25,13 +25,13 @@
 // in this case, wall height is 2x wall width
 #define WALL_HEIGHT_SCALE 4.0f
 
-#define MOVEMENT_SPEED         6.0f
-#define ROTATION_SPEED         4.0f
-#define MAX_PITCH              0.6f
-#define FOV                    90.0f
-#define MAX_RAY_DISTANCE       8.0f
-#define DISTANCE_FOG_INTENSITY 0.235f
-#define RADIAL_FOG_INTENSITY   1.7f
+#define MOVEMENT_SPEED    6.0f
+#define ROTATION_SPEED    4.0f
+#define MAX_PITCH         0.6f
+#define FOV               90.0f
+#define MAX_RAY_DISTANCE  8.0f
+#define FOG_STRENGTH      0.235f
+#define VIGNETTE_STRENGTH 1.2f
 
 /************************
  *        COLOR         *
@@ -205,15 +205,15 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
     int32_t wall_end = ceilf(fminf(
       SCREEN_HEIGHT, fmaxf(0, horizon+half_height - 0.5f)));
 
-    float brightness = expf(-powf(DISTANCE_FOG_INTENSITY*wall.distance, 2.0f));
+    float fog = expf(-powf(FOG_STRENGTH*wall.distance, 2.0f));
 
     color_t *row = pixels + stride * wall_start + x;
     for (int y = wall_start; y < wall_end; y++, row += stride) {
-        float dx = (x - 0.5f*SCREEN_WIDTH)  / SCREEN_HEIGHT;
-        float dy = (y - 0.5f*SCREEN_HEIGHT) / SCREEN_HEIGHT;
-        float fog = expf(RADIAL_FOG_INTENSITY * -(dx*dx + dy*dy));
+      float dx = (x - 0.5f*SCREEN_WIDTH)  / SCREEN_HEIGHT;
+      float dy = (y - 0.5f*SCREEN_HEIGHT) / SCREEN_HEIGHT;
+      float vignette = expf(-powf(VIGNETTE_STRENGTH * (dx*dx + dy*dy), 2.0f));
 
-        *row = shade_color(0x777777, brightness*fog);
+      *row = shade_color(0x777777, vignette*fog);
     }
   }
 }
