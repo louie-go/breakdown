@@ -17,17 +17,18 @@
 #define SCREEN_WIDTH  320
 #define SCREEN_HEIGHT 240
 
-#define SCENE_WIDTH  5
-#define SCENE_HEIGHT 7 
+#define SCENE_WIDTH  8
+#define SCENE_HEIGHT 11
 
 // NOTE: scales wall height relative to wall_width
 // in this case, wall height is 2x wall width
-#define WALL_HEIGHT_SCALE 2
+#define WALL_HEIGHT_SCALE 4.0f
 
-#define MOVEMENT_SPEED 3.0f
-#define ROTATION_SPEED 2.0f
-#define MAX_PITCH      0.6f
-#define FOV            90
+#define MOVEMENT_SPEED   6.0f
+#define ROTATION_SPEED   4.0f
+#define MAX_PITCH        0.6f
+#define FOV              90.0f
+#define MAX_RAY_DISTANCE 5.0f
 
 /************************
  *        COLOR         *
@@ -81,11 +82,14 @@ enum {
 };
 
 cell_t scene[SCENE_WIDTH][SCENE_HEIGHT] = {
-  {CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL},
-  {CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
-  {CELL_FULL, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
-  {CELL_FULL, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
-  {CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL},
+  {CELL_FULL, CELL_FULL ,CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL},
+  {CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
+  {CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
+  {CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
+  {CELL_FULL, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
+  {CELL_FULL, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
+  {CELL_FULL, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
+  {CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL},
 };
 
 /************************
@@ -162,7 +166,8 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
     while (true) {
       if (side_distance.x < side_distance.y) {
         cell.x += cell_step.x;
-       if (cell.x >= SCENE_WIDTH || cell.y >= SCENE_HEIGHT) { wall.hit = false; break; }
+        if (cell.x >= SCENE_WIDTH || cell.y >= SCENE_HEIGHT
+          || side_distance.x > MAX_RAY_DISTANCE) { wall.hit = false; break; }
         if (scene[cell.x][cell.y] != CELL_EMPTY) { wall = (struct wall_t){
           .distance = side_distance.x,
           .face = ray_direction.x > 0 ?
@@ -171,7 +176,8 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
         side_distance.x += delta_distance.x;
       } else {
         cell.y += cell_step.y;
-        if (cell.x >= SCENE_WIDTH || cell.y >= SCENE_HEIGHT) { wall.hit = false; break; }
+        if (cell.x >= SCENE_WIDTH || cell.y >= SCENE_HEIGHT
+          || side_distance.y > MAX_RAY_DISTANCE) { wall.hit = false; break; }
         if (scene[cell.x][cell.y] != CELL_EMPTY) { wall = (struct wall_t){
           .distance = side_distance.y,
           .face = ray_direction.y > 0 ?
@@ -196,7 +202,7 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
     int32_t wall_end = ceilf(fminf(
       SCREEN_HEIGHT, fmaxf(0, horizon+half_height - 0.5f)));
 
-    float brightness = expf(-wall.distance * 0.50f);
+    float brightness = expf(-wall.distance * 0.75f);
 
     color_t *row = pixels + stride*wall_start + x;
     for (int y = wall_start; y < wall_end; y++, row += stride)
