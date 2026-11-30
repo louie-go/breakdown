@@ -30,19 +30,21 @@
 #define MAX_PITCH         0.6f
 #define FOV               90.0f
 #define MAX_RAY_DISTANCE  8.0f
-#define FOG_STRENGTH      0.235f
+#define FOG_STRENGTH      0.23f
+#define FOG_COLOR         0x000000
 #define VIGNETTE_STRENGTH 1.2f
+#define VIGNETTE_COLOR    0x000000
 
 /************************
  *        COLOR         *
  ************************/
 typedef uint32_t color_t;
 static inline color_t new_color(uint8_t red, uint8_t green, uint8_t blue) {
-  return red | green<<8 | blue<<16;
+  return red<<16 | green<<8 | blue;
 }
 
 static inline uint8_t color_red(color_t color) {
-  return color & 0xFF;
+  return color >> 16;
 }
 
 static inline uint8_t color_green(color_t color) {
@@ -50,14 +52,18 @@ static inline uint8_t color_green(color_t color) {
 }
 
 static inline uint8_t color_blue(color_t color) {
-  return color >> 16;
+  return color & 0xFF;
 }
 
-static inline color_t shade_color(color_t color, float brightness) {
+static inline color_t lerp_color(color_t color, color_t target, float intensity) {
+  uint8_t red   = color_red(color),
+          green = color_green(color),
+          blue  = color_blue(color);
+
   return new_color(
-    brightness*color_red(color),
-    brightness*color_green(color),
-    brightness*color_blue(color));
+    red   + intensity*(color_red(target)  -red),
+    green + intensity*(color_green(target)-green),
+    blue  + intensity*(color_blue(target) -blue));
 }
 
 /************************
@@ -88,7 +94,7 @@ cell_t scene[SCENE_WIDTH][SCENE_HEIGHT] = {
   {CELL_FULL, CELL_FULL ,CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL},
   {CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
   {CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
-  {CELL_FULL, CELL_FULL,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
+  {CELL_FULL, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
   {CELL_FULL, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
   {CELL_FULL, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
   {CELL_FULL, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
@@ -206,6 +212,7 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
       SCREEN_HEIGHT, fmaxf(0, horizon+half_height - 0.5f)));
 
     float fog = expf(-powf(FOG_STRENGTH*wall.distance, 2.0f));
+    color_t color = lerp_color(FOG_COLOR, 0x777777, fog);
 
     color_t *row = pixels + stride * wall_start + x;
     for (int y = wall_start; y < wall_end; y++, row += stride) {
@@ -213,7 +220,7 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
       float dy = (y - 0.5f*SCREEN_HEIGHT) / SCREEN_HEIGHT;
       float vignette = expf(-powf(VIGNETTE_STRENGTH * (dx*dx + dy*dy), 2.0f));
 
-      *row = shade_color(0x777777, vignette*fog);
+      *row = lerp_color(VIGNETTE_COLOR, color, vignette);
     }
   }
 }
@@ -323,7 +330,7 @@ int main(void) {
   }
 
   SDL_Texture *texture = SDL_CreateTexture(renderer,
-    SDL_PIXELFORMAT_RGBX32, SDL_TEXTUREACCESS_STREAMING,
+    SDL_PIXELFORMAT_BGRX32, SDL_TEXTUREACCESS_STREAMING,
     SCREEN_WIDTH, SCREEN_HEIGHT);
   if (!texture) {
     SDL_Log("SDL_CreateTexture: %s\n", SDL_GetError());
