@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 #include <SDL3/SDL.h>
 
@@ -24,11 +25,13 @@
 // in this case, wall height is 2x wall width
 #define WALL_HEIGHT_SCALE 4.0f
 
-#define MOVEMENT_SPEED   6.0f
-#define ROTATION_SPEED   4.0f
-#define MAX_PITCH        0.6f
-#define FOV              90.0f
-#define MAX_RAY_DISTANCE 5.0f
+#define MOVEMENT_SPEED         6.0f
+#define ROTATION_SPEED         4.0f
+#define MAX_PITCH              0.6f
+#define FOV                    90.0f
+#define MAX_RAY_DISTANCE       8.0f
+#define DISTANCE_FOG_INTENSITY 0.235f
+#define RADIAL_FOG_INTENSITY   1.7f
 
 /************************
  *        COLOR         *
@@ -85,7 +88,7 @@ cell_t scene[SCENE_WIDTH][SCENE_HEIGHT] = {
   {CELL_FULL, CELL_FULL ,CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL, CELL_FULL},
   {CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
   {CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
-  {CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
+  {CELL_FULL, CELL_FULL,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
   {CELL_FULL, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
   {CELL_FULL, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
   {CELL_FULL, CELL_FULL, CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_EMPTY,CELL_FULL},
@@ -202,11 +205,16 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
     int32_t wall_end = ceilf(fminf(
       SCREEN_HEIGHT, fmaxf(0, horizon+half_height - 0.5f)));
 
-    float brightness = expf(-wall.distance * 0.75f);
+    float brightness = expf(-powf(DISTANCE_FOG_INTENSITY*wall.distance, 2.0f));
 
-    color_t *row = pixels + stride*wall_start + x;
-    for (int y = wall_start; y < wall_end; y++, row += stride)
-      *row = shade_color(0x777777, brightness);
+    color_t *row = pixels + stride * wall_start + x;
+    for (int y = wall_start; y < wall_end; y++, row += stride) {
+        float dx = (x - 0.5f*SCREEN_WIDTH)  / SCREEN_HEIGHT;
+        float dy = (y - 0.5f*SCREEN_HEIGHT) / SCREEN_HEIGHT;
+        float fog = expf(RADIAL_FOG_INTENSITY * -(dx*dx + dy*dy));
+
+        *row = shade_color(0x777777, brightness*fog);
+    }
   }
 }
 
