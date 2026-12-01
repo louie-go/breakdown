@@ -107,11 +107,11 @@ void read_ppm(const char *path, color_t *output) {
   }
 
   for (uint32_t idx = 0; idx < width*height; idx++)
-    if (fread(output+idx, 3, 1, file) != 3) {
+    if (fread(output+idx, 1, 3, file) != 3) {
       SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
         "read_ppm: incomplete pixel data\n");
-      // fclose(file);
-      // return;
+      fclose(file);
+      return;
     }
 
   fclose(file);
