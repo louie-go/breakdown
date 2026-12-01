@@ -12,8 +12,7 @@ This game is a game about breaking down the psychology of a narcissist through b
 - [ ] Implement texture atlases for floor, wall, and ceiling textures.
 - [ ] Make a scene editor.
 - [ ] Implement Doom's BSP engine. **Still under review**
-- [ ] Implement actual perspective projection rather than just raycasting.
-  (will probably depend on how I want the map to look) **Still under review**
+- [ ] Implement 3D models via `.obj` files.
 
 ## Acts
 ### Act I: Liberty
