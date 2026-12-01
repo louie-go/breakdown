@@ -341,6 +341,7 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
         float vignette_dithered = fminf(1.0f, fmaxf(0.0f,
           vignette + DITHER_STRENGTH*dither));
 
+        // uvec2_t ceiling_cell = {(uint16_t)floorf(world.x), (uint16_t)floorf(world.y)};
         *row = lerp_color(FOG_COLOR,
           TEXTURE
             [(uint16_t)fminf(TEXTURE_HEIGHT-1, fmaxf(0.0f, TEXTURE_HEIGHT*ceiling_texture.y))]
@@ -414,6 +415,7 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
         float vignette_dithered = fminf(1.0f, fmaxf(0.0f,
           vignette + DITHER_STRENGTH*dither));
 
+        // uvec2_t floor_cell = {(uint16_t)floorf(world.x), (uint16_t)floorf(world.y)};
         *row = lerp_color(FOG_COLOR,
           TEXTURE
             [(uint16_t)fminf(TEXTURE_HEIGHT-1, fmaxf(0.0f, TEXTURE_HEIGHT*floor_texture.y))]
@@ -455,6 +457,7 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
         float vignette_dithered = fminf(1.0f, fmaxf(0.0f,
           vignette + DITHER_STRENGTH*dither));
 
+        // uvec2_t ceiling_cell = {(uint16_t)floorf(world.x), (uint16_t)floorf(world.y)};
         *row = lerp_color(FOG_COLOR,
           TEXTURE
             [(uint16_t)fminf(TEXTURE_HEIGHT-1, fmaxf(0.0f, TEXTURE_HEIGHT*ceiling_texture.y))]
@@ -493,6 +496,7 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
         float vignette_dithered = fminf(1.0f, fmaxf(0.0f,
           vignette + DITHER_STRENGTH*dither));
 
+        // uvec2_t floor_cell = {(uint16_t)floorf(world.x), (uint16_t)floorf(world.y)};
         *row = lerp_color(FOG_COLOR,
           TEXTURE
             [(uint16_t)fminf(TEXTURE_HEIGHT-1, fmaxf(0.0f, TEXTURE_HEIGHT*floor_texture.y))]
