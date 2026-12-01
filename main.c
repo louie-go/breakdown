@@ -199,11 +199,22 @@ static float CAMERA_PLANE_LENGTH,
       FOCAL_LENGTH;
 
 void setup_constants(void) {
-  read_ppm("textures.ppm", (color_t *)TEXTURE);
   CAMERA_PLANE_LENGTH = tanf(0.5f*FOV * PI/180.0f);
   SCREEN_STEP = 2.0f / SCREEN_WIDTH;
   SCREEN_POSITION = -1.0f + 0.5f*SCREEN_STEP;
   FOCAL_LENGTH = 0.5f*SCREEN_WIDTH / CAMERA_PLANE_LENGTH;
+
+  const char *base_path = SDL_GetBasePath();
+  if (base_path == NULL) {
+    SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
+      "SDL_GetBasePath: %s\n", SDL_GetError());
+    return;
+  }
+
+  char textures_path[256];
+  SDL_snprintf(textures_path, sizeof(textures_path),
+    "%s/textures.ppm", base_path);
+  read_ppm(textures_path, (color_t *)TEXTURE);
 }
 
 /************************
