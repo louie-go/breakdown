@@ -4,8 +4,8 @@ A video game I always wanted to make. It's been in my head for so long now but f
 This game is a game about breaking down the psychology of a narcissist through bosses and overall just chapters in the game.
 
 ## Requirements
-- C compiler that supports C11
-- SDL3 via `pkg-config`
+- C compiler that supports at least C11 though I think older C standards work too, just haven't tested it yet.
+- SDL3 via `pkg-config` though any SDL3 works with a little modification to `Makefile` (got it running on Windows 11 with MinGW)
 - `make`
 
 ## To-do
