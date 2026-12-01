@@ -15,10 +15,8 @@
  ************************/
 #define PI 3.14159265358979323846f
 
-// #define SCREEN_WIDTH  320
-// #define SCREEN_HEIGHT 240
-#define SCREEN_WIDTH  1920
-#define SCREEN_HEIGHT 1080
+#define SCREEN_WIDTH  320
+#define SCREEN_HEIGHT 240
 
 #define TEXTURE_WIDTH  64
 #define TEXTURE_HEIGHT 256
