@@ -353,7 +353,6 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
         float distance = sqrtf(
           wall.euclidean_distance*wall.euclidean_distance
           + dz*dz);
-        // float fog = RADIAL_FOG_STRENGTH*expf(-powf(FOG_STRENGTH * distance, 2.0f));
         float fog = expf(-powf(WALL_FOG_STRENGTH*distance, 2.0));
 
         float dx = (x - 0.5f*SCREEN_WIDTH)  / SCREEN_HEIGHT;
