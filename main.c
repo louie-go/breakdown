@@ -28,17 +28,17 @@
 // in this case, wall height is 4x wall width
 #define WALL_HEIGHT_SCALE 4.0f
 
-#define MOVEMENT_SPEED      6.0f
-#define ROTATION_SPEED      4.0f
-#define MAX_PITCH           0.6f
-#define FOV                 90.0f
-#define MAX_RAY_DISTANCE    6.0f
-#define FOG_STRENGTH        0.35f
-#define RADIAL_FOG_STRENGTH 1.2f
-#define FOG_COLOR           0x000000
-#define VIGNETTE_STRENGTH   0.35f
-#define VIGNETTE_COLOR      0x000000
-#define DITHER_STRENGTH     0.0095f
+#define MOVEMENT_SPEED    6.0f
+#define ROTATION_SPEED    4.0f
+#define MAX_PITCH         0.6f
+#define FOV               90.0f
+#define MAX_RAY_DISTANCE  8.0f
+#define FOG_STRENGTH      0.35f
+#define WALL_FOG_STRENGTH 0.305f
+#define FOG_COLOR         0x222222
+#define VIGNETTE_STRENGTH 0.35f
+#define VIGNETTE_COLOR    0x222222
+#define DITHER_STRENGTH   0.0095f
 
 /************************
  *        COLOR         *
@@ -560,7 +560,8 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
         float distance = sqrtf(
           wall.euclidean_distance*wall.euclidean_distance
           + dz*dz);
-        float fog = RADIAL_FOG_STRENGTH*expf(-powf(FOG_STRENGTH * distance, 2.0f));
+        // float fog = RADIAL_FOG_STRENGTH*expf(-powf(FOG_STRENGTH * distance, 2.0f));
+        float fog = expf(-powf(WALL_FOG_STRENGTH*distance, 2.0));
 
         float dx = (x - 0.5f*SCREEN_WIDTH)  / SCREEN_HEIGHT;
         float dy = (y - 0.5f*SCREEN_HEIGHT) / SCREEN_HEIGHT;
