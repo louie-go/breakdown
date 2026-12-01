@@ -573,7 +573,7 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
           position.x + row_distance*ray_direction.x,
           position.y + row_distance*ray_direction.y};
 
-        fvec2_t ceiling_texture = (fvec2_t){
+        fvec2_t floor_texture = (fvec2_t){
           world.x - floorf(world.x),
           world.y - floorf(world.y)};
 
@@ -588,7 +588,7 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
           fog + DITHER_STRENGTH*dither));
 
         *row = lerp_color(FOG_COLOR,
-          TEXTURE[(uint16_t)(TEXTURE_HEIGHT*ceiling_texture.y)][(uint16_t)(TEXTURE_WIDTH*ceiling_texture.x)],
+          TEXTURE[(uint16_t)(TEXTURE_HEIGHT*floor_texture.y)][(uint16_t)(TEXTURE_WIDTH*floor_texture.x)],
           fog_dithered);
       }
     } else {
@@ -632,7 +632,7 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
           position.x + row_distance*ray_direction.x,
           position.y + row_distance*ray_direction.y};
 
-        fvec2_t ceiling_texture = (fvec2_t){
+        fvec2_t floor_texture = (fvec2_t){
           world.x - floorf(world.x),
           world.y - floorf(world.y)};
 
@@ -647,7 +647,7 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
           fog + DITHER_STRENGTH*dither));
 
         *row = lerp_color(FOG_COLOR,
-          TEXTURE[(uint16_t)(TEXTURE_HEIGHT*ceiling_texture.y)][(uint16_t)(TEXTURE_WIDTH*ceiling_texture.x)],
+          TEXTURE[(uint16_t)(TEXTURE_HEIGHT*floor_texture.y)][(uint16_t)(TEXTURE_WIDTH*floor_texture.x)],
           fog_dithered);
       }
     }
@@ -798,8 +798,6 @@ int main(void) {
       previous_time = SDL_GetPerformanceCounter();
       continue;
     }
-
-    memset(pixels, 0, pitch*SCREEN_HEIGHT);
 
     const fvec2_t direction = {cosf(player.yaw), sinf(player.yaw)};
     draw_frame(direction, pixels, pitch);
