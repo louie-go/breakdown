@@ -318,12 +318,12 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
         float row_distance =
           WALL_HEIGHT_SCALE*0.25f*SCREEN_WIDTH / vertical_distance;
         fvec2_t world = {
-          position.x + row_distance*ray_direction.x,
-          position.y + row_distance*ray_direction.y};
+          position.x+row_distance*ray_direction.x,
+          position.y+row_distance*ray_direction.y};
 
         fvec2_t ceiling_texture = (fvec2_t){
-          world.x - floorf(world.x),
-          world.y - floorf(world.y)};
+          fminf(1.0f, fmaxf(0.0f, world.x-floorf(world.x))),
+          fminf(1.0f, fmaxf(0.0f, world.y-floorf(world.y)))};
 
         float distance = row_distance
           * hypotf(ray_direction.x, ray_direction.y);
@@ -344,8 +344,8 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
         // uvec2_t ceiling_cell = {(uint16_t)floorf(world.x), (uint16_t)floorf(world.y)};
         *row = lerp_color(FOG_COLOR,
           TEXTURE
-            [(uint16_t)fminf(TEXTURE_HEIGHT-1, fmaxf(0.0f, TEXTURE_HEIGHT*ceiling_texture.y))]
-            [(uint16_t)fminf(TEXTURE_WIDTH-1, fmaxf(0.0f, TEXTURE_WIDTH*ceiling_texture.x))],
+            [(uint16_t)((TEXTURE_HEIGHT-1)*ceiling_texture.y)]
+            [(uint16_t)((TEXTURE_WIDTH-1)*ceiling_texture.x)],
           fog_dithered);
         *row = lerp_color(VIGNETTE_COLOR, *row, vignette_dithered);
       }
@@ -357,6 +357,7 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
         wall_texture.x = wall.hit.x - floorf(wall.hit.x);
       if (wall.face == FACE_WEST || wall.face == FACE_SOUTH)
         wall_texture.x = 1.0f - wall_texture.x;
+      wall_texture.x = fminf(1.0f, fmaxf(0.0f, wall_texture.x));
 
       for (uint16_t y = wall_start; y < wall_end; y++, row += stride) {
         float dz = (horizon - (y+0.5f))
@@ -380,8 +381,9 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
         wall_texture.y = (y+0.5f-(horizon-half_height)) / wall_height;
         *row = lerp_color(FOG_COLOR,
           TEXTURE
-            [(uint16_t)fminf(TEXTURE_HEIGHT-1, fmaxf(0, TEXTURE_HEIGHT*wall_texture.y))]
-            [(uint16_t)fminf(TEXTURE_WIDTH-1, fmaxf(0.0f, (TEXTURE_WIDTH*wall_texture.x)))], fog_dithered);
+            [(uint16_t)((TEXTURE_HEIGHT-1)*wall_texture.y)]
+            [(uint16_t)((TEXTURE_WIDTH-1)*wall_texture.x)],
+          fog_dithered);
         *row = lerp_color(VIGNETTE_COLOR, *row, vignette_dithered);
       }
 
@@ -396,8 +398,8 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
           position.y + row_distance*ray_direction.y};
 
         fvec2_t floor_texture = (fvec2_t){
-          world.x - floorf(world.x),
-          world.y - floorf(world.y)};
+          fminf(1.0f, fmaxf(0.0f, world.x-floorf(world.x))),
+          fminf(1.0f, fmaxf(0.0f, world.y-floorf(world.y)))};
 
         float distance = row_distance
           * hypotf(ray_direction.x, ray_direction.y);
@@ -418,8 +420,8 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
         // uvec2_t floor_cell = {(uint16_t)floorf(world.x), (uint16_t)floorf(world.y)};
         *row = lerp_color(FOG_COLOR,
           TEXTURE
-            [(uint16_t)fminf(TEXTURE_HEIGHT-1, fmaxf(0.0f, TEXTURE_HEIGHT*floor_texture.y))]
-            [(uint16_t)fminf(TEXTURE_WIDTH-1, fmaxf(0.0f, TEXTURE_WIDTH*floor_texture.x))],
+            [(uint16_t)((TEXTURE_HEIGHT-1)*floor_texture.y)]
+            [(uint16_t)((TEXTURE_WIDTH-1)*floor_texture.x)],
           fog_dithered);
         *row = lerp_color(VIGNETTE_COLOR, *row, vignette_dithered);
       }
@@ -434,12 +436,12 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
         float row_distance =
           WALL_HEIGHT_SCALE*0.25f*SCREEN_WIDTH / vertical_distance;
         fvec2_t world = {
-          position.x + row_distance*ray_direction.x,
+          position.x+row_distance*ray_direction.x,
           position.y + row_distance*ray_direction.y};
 
         fvec2_t ceiling_texture = (fvec2_t){
-          world.x - floorf(world.x),
-          world.y - floorf(world.y)};
+          fminf(1.0f, fmaxf(0.0f, world.x-floorf(world.x))),
+          fminf(1.0f, fmaxf(0.0f, world.y-floorf(world.y)))};
 
         float distance = row_distance
           * hypotf(ray_direction.x, ray_direction.y);
@@ -460,8 +462,8 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
         // uvec2_t ceiling_cell = {(uint16_t)floorf(world.x), (uint16_t)floorf(world.y)};
         *row = lerp_color(FOG_COLOR,
           TEXTURE
-            [(uint16_t)fminf(TEXTURE_HEIGHT-1, fmaxf(0.0f, TEXTURE_HEIGHT*ceiling_texture.y))]
-            [(uint16_t)fminf(TEXTURE_WIDTH-1, fmaxf(0.0f, TEXTURE_WIDTH*ceiling_texture.x))],
+            [(uint16_t)((TEXTURE_HEIGHT-1)*ceiling_texture.y)]
+            [(uint16_t)((TEXTURE_WIDTH-1)*ceiling_texture.x)],
           fog_dithered);
         *row = lerp_color(VIGNETTE_COLOR, *row, vignette_dithered);
       }
@@ -477,8 +479,8 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
           position.y + row_distance*ray_direction.y};
 
         fvec2_t floor_texture = (fvec2_t){
-          world.x - floorf(world.x),
-          world.y - floorf(world.y)};
+          fminf(1.0f, fmaxf(0.0f, world.x-floorf(world.x))),
+          fminf(1.0f, fmaxf(0.0f, world.y-floorf(world.y)))};
 
         float distance = row_distance
           * hypotf(ray_direction.x, ray_direction.y);
@@ -499,8 +501,8 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
         // uvec2_t floor_cell = {(uint16_t)floorf(world.x), (uint16_t)floorf(world.y)};
         *row = lerp_color(FOG_COLOR,
           TEXTURE
-            [(uint16_t)fminf(TEXTURE_HEIGHT-1, fmaxf(0.0f, TEXTURE_HEIGHT*floor_texture.y))]
-            [(uint16_t)fminf(TEXTURE_WIDTH-1, fmaxf(0.0f, TEXTURE_WIDTH*floor_texture.x))],
+            [(uint16_t)((TEXTURE_HEIGHT-1)*floor_texture.y)]
+            [(uint16_t)((TEXTURE_WIDTH-1)*floor_texture.x)],
           fog_dithered);
         *row = lerp_color(VIGNETTE_COLOR, *row, vignette_dithered);
       }
