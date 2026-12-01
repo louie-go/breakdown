@@ -15,8 +15,10 @@
  ************************/
 #define PI 3.14159265358979323846f
 
-#define SCREEN_WIDTH  320
-#define SCREEN_HEIGHT 240
+// #define SCREEN_WIDTH  320
+// #define SCREEN_HEIGHT 240
+#define SCREEN_WIDTH  1920
+#define SCREEN_HEIGHT 1080
 
 #define TEXTURE_WIDTH  64
 #define TEXTURE_HEIGHT 256
@@ -472,7 +474,7 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
           .distance = side_distance.x,
           .euclidean_distance = euclidean_distance,
           .face = ray_direction.x > 0 ?
-            FACE_WEST : FACE_EAST,
+            FACE_EAST : FACE_WEST,
           .valid = true}; break; }
         side_distance.x += delta_distance.x;
       } else {
@@ -487,7 +489,7 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
           .distance = side_distance.y,
           .euclidean_distance = euclidean_distance,
           .face = ray_direction.y > 0 ?
-            FACE_NORTH : FACE_SOUTH,
+            FACE_SOUTH : FACE_NORTH,
           .valid = true}; break; }
         side_distance.y += delta_distance.y;
       }
@@ -546,9 +548,11 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
 
       fvec2_t wall_texture;
       if (wall.face == FACE_EAST || wall.face == FACE_WEST)
-        wall_texture.x = (wall.hit.y-floorf(wall.hit.y));
+        wall_texture.x = wall.hit.y - floorf(wall.hit.y);
       else
-        wall_texture.x = 1.0f - (wall.hit.x-floorf(wall.hit.x));
+        wall_texture.x = wall.hit.x - floorf(wall.hit.x);
+      if (wall.face == FACE_WEST || wall.face == FACE_SOUTH)
+        wall_texture.x = 1.0f - wall_texture.x;
 
       for (uint16_t y = wall_start; y < wall_end; y++, row += stride) {
         float dz = (horizon - (y+0.5f))
