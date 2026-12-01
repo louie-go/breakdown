@@ -1,7 +1,7 @@
 # Breakdown
 
 A video game I always wanted to make. It's been in my head for so long now but finally development's started.
-This game is a game about breaking down the psychology of a narcissist through bosses and overall just chapters in the game.
+This game is about psychoanalysing and "breaking down" the main character, Reed.
 
 ## Requirements
 - C compiler that supports at least C11 though I think older C standards work too, just haven't tested it yet.
