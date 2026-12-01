@@ -32,8 +32,8 @@
 #define ROTATION_SPEED    4.0f
 #define MAX_PITCH         0.6f
 #define FOV               90.0f
-#define MAX_RAY_DISTANCE  8.2f
-#define FOG_STRENGTH      0.25f
+#define MAX_RAY_DISTANCE  6.0f
+#define FOG_STRENGTH      0.35f
 #define FOG_COLOR         0x000000
 #define VIGNETTE_STRENGTH 0.35f
 #define VIGNETTE_COLOR    0x000000
@@ -450,6 +450,8 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
       ray_direction.x > 0 ? 1 : -1,
       ray_direction.y > 0 ? 1 : -1};
 
+    float ray_length = hypotf(ray_direction.x, ray_direction.y);
+
     struct wall_t {
       fvec2_t hit;
       float   distance, euclidean_distance;
@@ -460,26 +462,30 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
     while (true) {
       if (side_distance.x < side_distance.y) {
         cell.x += cell_step.x;
+        float euclidean_distance = ray_length * side_distance.x;
         if (cell.x >= SCENE_WIDTH || cell.y >= SCENE_HEIGHT
-          || side_distance.x > MAX_RAY_DISTANCE) { wall.valid = false; break; }
+          || euclidean_distance > MAX_RAY_DISTANCE) { wall.valid = false; break; }
         if (scene[cell.y][cell.x] != CELL_EMPTY) { wall = (struct wall_t){
           .hit = (fvec2_t){
             position.x + side_distance.x*ray_direction.x,
             position.y + side_distance.x*ray_direction.y},
           .distance = side_distance.x,
+          .euclidean_distance = euclidean_distance,
           .face = ray_direction.x > 0 ?
             FACE_WEST : FACE_EAST,
           .valid = true}; break; }
         side_distance.x += delta_distance.x;
       } else {
         cell.y += cell_step.y;
+        float euclidean_distance = ray_length * side_distance.y;
         if (cell.x >= SCENE_WIDTH || cell.y >= SCENE_HEIGHT
-          || side_distance.y > MAX_RAY_DISTANCE) { wall.valid = false; break; }
+          || euclidean_distance > MAX_RAY_DISTANCE) { wall.valid = false; break; }
         if (scene[cell.y][cell.x] != CELL_EMPTY) { wall = (struct wall_t){
           .hit = (fvec2_t){
             position.x + side_distance.y*ray_direction.x,
             position.y + side_distance.y*ray_direction.y},
           .distance = side_distance.y,
+          .euclidean_distance = euclidean_distance,
           .face = ray_direction.y > 0 ?
             FACE_NORTH : FACE_SOUTH,
           .valid = true}; break; }
@@ -492,9 +498,6 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
 
     color_t *row = pixels + x;
     if (wall.valid) {
-      wall.euclidean_distance = wall.distance
-        * hypotf(ray_direction.x, ray_direction.y);
-
       float wall_height = 0.5*SCREEN_WIDTH / wall.distance * WALL_HEIGHT_SCALE;
       float half_height = 0.5*wall_height;
 
@@ -502,12 +505,6 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
          SCREEN_HEIGHT, fmaxf(0, horizon-half_height - 0.5f)));
       uint16_t wall_end = ceilf(fminf(
         SCREEN_HEIGHT, fmaxf(0, horizon+half_height - 0.5f)));
-
-      fvec2_t texture;
-      if (wall.face == FACE_EAST || wall.face == FACE_WEST)
-        texture.x = fminf(1.0f, fmaxf(0.0f, wall.hit.y-floorf(wall.hit.y)));
-      else
-        texture.x = fminf(1.0f, fmaxf(0.0f, wall.hit.x-floorf(wall.hit.x)));
 
       for (uint16_t y = 0; y < wall_start; y++, row += stride) {
         float vertical_distance = horizon - (y+0.5f);
@@ -529,14 +526,29 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
 
         float fog = expf(-powf(FOG_STRENGTH*distance, 2.0f));
 
+        float dx = (x - 0.5f*SCREEN_WIDTH)  / SCREEN_HEIGHT;
+        float dy = (y - 0.5f*SCREEN_HEIGHT) / SCREEN_HEIGHT;
+        float vignette = expf(-VIGNETTE_STRENGTH*sqrtf(dx*dx + dy*dy));
+
         float dither = bayer_dither(x, y);
         float fog_dithered = fminf(1.0f, fmaxf(0.0f,
           fog + DITHER_STRENGTH*dither));
+        float vignette_dithered = fminf(1.0f, fmaxf(0.0f,
+          vignette + DITHER_STRENGTH*dither));
 
         *row = lerp_color(FOG_COLOR,
-          TEXTURE[(uint16_t)(TEXTURE_HEIGHT*ceiling_texture.y)][(uint16_t)(TEXTURE_WIDTH*ceiling_texture.x)],
+          TEXTURE
+            [(uint16_t)fminf(TEXTURE_HEIGHT-1, fmaxf(0.0f, TEXTURE_HEIGHT*ceiling_texture.y))]
+            [(uint16_t)fminf(TEXTURE_WIDTH-1, fmaxf(0.0f, TEXTURE_WIDTH*ceiling_texture.x))],
           fog_dithered);
+        *row = lerp_color(VIGNETTE_COLOR, *row, vignette_dithered);
       }
+
+      fvec2_t wall_texture;
+      if (wall.face == FACE_EAST || wall.face == FACE_WEST)
+        wall_texture.x = (wall.hit.y-floorf(wall.hit.y));
+      else
+        wall_texture.x = 1.0f - (wall.hit.x-floorf(wall.hit.x));
 
       for (uint16_t y = wall_start; y < wall_end; y++, row += stride) {
         float dz = (horizon - (y+0.5f))
@@ -557,9 +569,11 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
         float vignette_dithered = fminf(1.0f, fmaxf(0.0f,
           vignette + DITHER_STRENGTH*dither));
 
-        texture.y = fminf(1.0f, fmaxf(0.0f, (y+0.5f-(horizon-half_height))/wall_height));
+        wall_texture.y = (y+0.5f-(horizon-half_height)) / wall_height;
         *row = lerp_color(FOG_COLOR,
-          TEXTURE[(uint16_t)(TEXTURE_HEIGHT*texture.y)][(uint16_t)(TEXTURE_WIDTH*texture.x)], fog_dithered);
+          TEXTURE
+            [(uint16_t)fminf(TEXTURE_HEIGHT-1, fmaxf(0, TEXTURE_HEIGHT*wall_texture.y))]
+            [(uint16_t)fminf(TEXTURE_WIDTH-1, fmaxf(0.0f, (TEXTURE_WIDTH*wall_texture.x)))], fog_dithered);
         *row = lerp_color(VIGNETTE_COLOR, *row, vignette_dithered);
       }
 
@@ -583,16 +597,27 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
 
         float fog = expf(-powf(FOG_STRENGTH*distance, 2.0f));
 
+        float dx = (x - 0.5f*SCREEN_WIDTH)  / SCREEN_HEIGHT;
+        float dy = (y - 0.5f*SCREEN_HEIGHT) / SCREEN_HEIGHT;
+        float vignette = expf(-VIGNETTE_STRENGTH*sqrtf(dx*dx + dy*dy));
+
         float dither = bayer_dither(x, y);
         float fog_dithered = fminf(1.0f, fmaxf(0.0f,
           fog + DITHER_STRENGTH*dither));
+        float vignette_dithered = fminf(1.0f, fmaxf(0.0f,
+          vignette + DITHER_STRENGTH*dither));
 
         *row = lerp_color(FOG_COLOR,
-          TEXTURE[(uint16_t)(TEXTURE_HEIGHT*floor_texture.y)][(uint16_t)(TEXTURE_WIDTH*floor_texture.x)],
+          TEXTURE
+            [(uint16_t)fminf(TEXTURE_HEIGHT-1, fmaxf(0.0f, TEXTURE_HEIGHT*floor_texture.y))]
+            [(uint16_t)fminf(TEXTURE_WIDTH-1, fmaxf(0.0f, TEXTURE_WIDTH*floor_texture.x))],
           fog_dithered);
+        *row = lerp_color(VIGNETTE_COLOR, *row, vignette_dithered);
       }
     } else {
-      uint16_t screen_center = (uint16_t)horizon;
+      uint16_t screen_center = (uint16_t)fminf(SCREEN_HEIGHT,
+        fmaxf(0.0f, ceilf(horizon - 0.5f)));
+
       for (uint16_t y = 0; y < screen_center; y++, row += stride) {
         float vertical_distance = horizon - (y+0.5f);
         if (vertical_distance <= 0.0f) continue;
@@ -613,13 +638,22 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
 
         float fog = expf(-powf(FOG_STRENGTH*distance, 2.0f));
 
+        float dx = (x - 0.5f*SCREEN_WIDTH)  / SCREEN_HEIGHT;
+        float dy = (y - 0.5f*SCREEN_HEIGHT) / SCREEN_HEIGHT;
+        float vignette = expf(-VIGNETTE_STRENGTH*sqrtf(dx*dx + dy*dy));
+
         float dither = bayer_dither(x, y);
         float fog_dithered = fminf(1.0f, fmaxf(0.0f,
           fog + DITHER_STRENGTH*dither));
+        float vignette_dithered = fminf(1.0f, fmaxf(0.0f,
+          vignette + DITHER_STRENGTH*dither));
 
         *row = lerp_color(FOG_COLOR,
-          TEXTURE[(uint16_t)(TEXTURE_HEIGHT*ceiling_texture.y)][(uint16_t)(TEXTURE_WIDTH*ceiling_texture.x)],
+          TEXTURE
+            [(uint16_t)fminf(TEXTURE_HEIGHT-1, fmaxf(0.0f, TEXTURE_HEIGHT*ceiling_texture.y))]
+            [(uint16_t)fminf(TEXTURE_WIDTH-1, fmaxf(0.0f, TEXTURE_WIDTH*ceiling_texture.x))],
           fog_dithered);
+        *row = lerp_color(VIGNETTE_COLOR, *row, vignette_dithered);
       }
 
       for (uint16_t y = screen_center; y < SCREEN_HEIGHT; y++, row += stride) {
@@ -642,13 +676,22 @@ void draw_frame(const fvec2_t camera_direction, color_t *pixels, int pitch) {
 
         float fog = expf(-powf(FOG_STRENGTH*distance, 2.0f));
 
+        float dx = (x - 0.5f*SCREEN_WIDTH)  / SCREEN_HEIGHT;
+        float dy = (y - 0.5f*SCREEN_HEIGHT) / SCREEN_HEIGHT;
+        float vignette = expf(-VIGNETTE_STRENGTH*sqrtf(dx*dx + dy*dy));
+
         float dither = bayer_dither(x, y);
         float fog_dithered = fminf(1.0f, fmaxf(0.0f,
           fog + DITHER_STRENGTH*dither));
+        float vignette_dithered = fminf(1.0f, fmaxf(0.0f,
+          vignette + DITHER_STRENGTH*dither));
 
         *row = lerp_color(FOG_COLOR,
-          TEXTURE[(uint16_t)(TEXTURE_HEIGHT*floor_texture.y)][(uint16_t)(TEXTURE_WIDTH*floor_texture.x)],
+          TEXTURE
+            [(uint16_t)fminf(TEXTURE_HEIGHT-1, fmaxf(0.0f, TEXTURE_HEIGHT*floor_texture.y))]
+            [(uint16_t)fminf(TEXTURE_WIDTH-1, fmaxf(0.0f, TEXTURE_WIDTH*floor_texture.x))],
           fog_dithered);
+        *row = lerp_color(VIGNETTE_COLOR, *row, vignette_dithered);
       }
     }
 
