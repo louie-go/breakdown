@@ -20,7 +20,7 @@ smarter and more creative when adding more and more features just like in the 19
 ## To-do
 - [ ] Implement texture atlases for floor, wall, and ceiling textures.
 - [ ] Make a scene editor.
-- [ ] Implement Doom's BSP engine. **Still under review**
+- [ ] Implement Doom's BSP engine.
 - [ ] Implement 3D models via `.obj` files.
 
 ## Acts
