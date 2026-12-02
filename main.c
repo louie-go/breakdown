@@ -87,7 +87,7 @@ void read_ppm(const char *path, color_t *output) {
     return;
   }
 
-  char magic[2];
+  char magic[3];
   uint16_t width, height, max;
 
   if (fscanf(file, "%2s %" SCNu16 " %" SCNu16 " %" SCNu16 " ",
