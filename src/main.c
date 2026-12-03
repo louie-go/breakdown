@@ -10,7 +10,7 @@
 
 static float ASPECT_RATIO;
 
-void init(void) {
+void init_cb(void) {
   sg_setup(&(sg_desc){
     .environment = sglue_environment(),
     .logger.func = slog_func,
@@ -19,7 +19,7 @@ void init(void) {
   ASPECT_RATIO = (float)SCREEN_WIDTH/SCREEN_HEIGHT;
 }
 
-void frame(void) {
+void frame_cb(void) {
   slbx_viewport viewport = slbx_letterbox(sapp_width(), sapp_height(),
     &(slbx_letterbox_desc){ .content_aspect_ratio = ASPECT_RATIO, .anchor = SLBX_ANCHOR_CENTER });
 
@@ -40,21 +40,22 @@ void frame(void) {
   sg_commit();
 }
 
-void cleanup(void) {
+void cleanup_cb(void) {
   sg_shutdown();
 }
 
-void event(const sapp_event *) {
+void event_cb(const sapp_event *) {
 }
 
 sapp_desc sokol_main(int, char **) {
   return (sapp_desc){
     .width       = SCREEN_WIDTH,
     .height      = SCREEN_HEIGHT,
+    .fullscreen  = true,
     .logger.func = slog_func,
-    .init_cb     = init,
-    .frame_cb    = frame,
-    .cleanup_cb  = cleanup,
-    .event_cb    = event,
+    .init_cb     = init_cb,
+    .frame_cb    = frame_cb,
+    .cleanup_cb  = cleanup_cb,
+    .event_cb    = event_cb,
   };
 }

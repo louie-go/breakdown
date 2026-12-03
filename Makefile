@@ -29,9 +29,10 @@ else ifeq ($(PLATFORM),windows)
 endif
 
 ifeq ($(BUILD),debug)
-	CFLAGS += -Og -g3 \
+	CFLAGS  += -Og -g3 \
 						-fno-omit-frame-pointer \
 						-Werror
+	LDFLAGS += -fsanitize=address,undefined
 else ifeq ($(BUILD),release)
 	CFLAGS  += -O3 \
 						 -DNDEBUG \
