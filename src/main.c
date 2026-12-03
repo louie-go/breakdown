@@ -1,6 +1,4 @@
 #include <stdio.h>
 
-int main(void) {
-  printf("hello world\n");
-  return 0;
-}
+#define SOKOL_IMPL
+#include "sokol/sokol_app.h"
