@@ -1,25 +1,41 @@
 CC        := cc
 CFLAGS    := -std=c11 \
-             -Wall -Wextra -Wpedantic \
-             -O3 \
-             -flto \
-             -fomit-frame-pointer \
+						 -Wall -Wextra -Wpedantic \
+						 -O3 \
+						 -flto \
+						 -fomit-frame-pointer \
 						 -ffast-math \
 						 -fno-math-errno \
 						 -funroll-loops \
 						 -ffp-contract=fast \
-             -march=native -mtune=native
-LDFLAGS   := -lm
+						 -march=native -mtune=native \
+						 -Iinclude
+LDFLAGS   := -flto
+LDLIBS    := -lm
 
-SRC       := ./main.c
-TARGET    := ./breakdown
+SRC_DIR   := ./src
+BUILD_DIR := ./build
+
+SRCS      := $(wildcard $(SRC_DIR)/*.c)
+OBJS      := $(SRCS:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
+DEPS      := $(OBJS:.o=.d)
+
+TARGET    := $(BUILD_DIR)/breakdown
 
 all: $(TARGET)
 
-$(TARGET): $(SRC)
-	@$(CC) $(CFLAGS) -o $@ $< $(LDFLAGS)
+$(TARGET): $(OBJS) | $(BUILD_DIR)
+	@$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
+	@$(CC) $(CFLAGS) -MMD -MP -c -o $@ $<
+
+$(BUILD_DIR):
+	@mkdir -p $@
+
+-include $(DEPS)
 
 clean:
-	@rm -f $(TARGET)
+	@rm -rf $(BUILD_DIR)
 
 .PHONY: all clean
