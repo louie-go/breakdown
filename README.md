@@ -6,7 +6,7 @@ This is why I decided to switch to a Doom-style BSP and renderer which will also
 
 ## Requirements
 - C compiler that supports at least C11 though I think older C standards work too, just haven't tested it yet.
-- SDL3 via `pkg-config` though any SDL3 works with a little modification to `Makefile` (got it running on Windows 11 with MinGW)
+- `sokol-shdc` for shader cross-compilation for cross-platform support
 - `make`
 
 ## Compiling
