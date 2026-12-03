@@ -2,7 +2,6 @@ CC       ?= gcc
 MODE     ?= debug
 CPPFLAGS += -Iinclude -Igenerated
 CFLAGS   += -std=c11 -Wall -Wextra -Wpedantic
-LDLIBS   += -lm
 
 ifeq ($(MODE),debug)
 	CFLAGS += -Og -g3 \
@@ -34,7 +33,7 @@ TARGET    ?= $(BUILD_DIR)/breakdown
 all: $(TARGET)
 
 $(TARGET): $(OBJS) | $(BUILD_DIR)
-	@$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+	@$(CC) $(LDFLAGS) -o $@ $^
 
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
 	@$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c -o $@ $<
