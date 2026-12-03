@@ -24,7 +24,7 @@ else ifeq ($(PLATFORM),darwin)
 						 -framework AudioToolbox
 else ifeq ($(PLATFORM),windows)
 	CFLAGS += -DSOKOL_D3D11
-	LDLIBS += -lgdi32 -lshell32 -lole32 -luuid -lwinmm
+	LDLIBS += -lkernel32 -luser32 -lgdi32 -lshell32 -lole32 -ld3d11 -ldxgi
 endif
 
 ifeq ($(BUILD),debug)
