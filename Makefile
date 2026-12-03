@@ -8,9 +8,8 @@ CFLAGS    := -std=c11 \
 						 -fno-math-errno \
 						 -funroll-loops \
 						 -ffp-contract=fast \
-             -march=native -mtune=native \
-             $(shell pkg-config --cflags sdl3)
-LDFLAGS   := -lm $(shell pkg-config --libs sdl3)
+             -march=native -mtune=native
+LDFLAGS   := -lm
 
 SRC       := ./main.c
 TARGET    := ./breakdown
