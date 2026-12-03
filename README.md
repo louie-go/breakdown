@@ -9,6 +9,13 @@ This is why I decided to switch to a Doom-style BSP and renderer which will also
 - SDL3 via `pkg-config` though any SDL3 works with a little modification to `Makefile` (got it running on Windows 11 with MinGW)
 - `make`
 
+## Compiling
+
+To compile the entire project, simply:
+```
+MODE=release make
+```
+
 ## To-do
 - [ ] Implement texture atlases for floor, wall, and ceiling textures.
 - [ ] Make a scene editor.
