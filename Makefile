@@ -3,11 +3,11 @@
 CC          = gcc
 SHDC       ?= sokol-shdc
 BUILD      ?= debug
-SHDCFLAGS  += --slang glsl430
-CPPFLAGS   += -Iinclude -Igenerated
-CFLAGS     += -std=c11 -Wall -Wextra
-LDFLAGS    +=
-LDLIBS     +=
+SHDCFLAGS  ?= --slang glsl430
+CPPFLAGS   ?= -Iinclude -Igenerated
+CFLAGS     ?= -std=c11 -Wall -Wextra
+LDFLAGS    ?=
+LDLIBS     ?=
 
 PLATFORM ?= windows
 ifeq ($(PLATFORM),linux)
