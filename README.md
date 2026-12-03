@@ -5,7 +5,7 @@ disappointing. I realized that Wolfenstein-style scenes are kind of annoying to 
 This is why I decided to switch to a Doom-style BSP and renderer which will also support correct perspective projection still all rendered on the GPU.
 
 ## Requirements
-- C compiler that supports at least C11 though I think older C standards work too, just haven't tested it yet.
+- preferably `gcc` or `clang` with support for C99
 - `sokol-shdc` for shader cross-compilation for cross-platform support
 - `make`
 
