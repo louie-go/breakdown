@@ -1,4 +1,3 @@
-#include <stdio.h>
-
-#define SOKOL_IMPL
+#define SOKOL_APP_IMPL
+#define SOKOL_GLCORE
 #include "sokol/sokol_app.h"
