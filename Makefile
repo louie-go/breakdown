@@ -1,5 +1,5 @@
 CC       ?= gcc
-MODE     ?= release
+MODE     ?= debug
 CPPFLAGS += -Iinclude
 CFLAGS   += -std=c11 -Wall -Wextra -Wpedantic
 LDLIBS   += -lm
