@@ -7,9 +7,7 @@ CFLAGS   += -std=c11 -Wall -Wextra
 LDFLAGS  +=
 LDLIBS   +=
 
-ifndef PLATFORM
-	PLATFORM=linux
-endif
+PLATFORM ?= windows
 ifeq ($(PLATFORM),linux)
 	CPPFLAGS  += -D_GNU_SOURCE
 	CFLAGS    += -DSOKOL_GLCORE -pthread
