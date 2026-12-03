@@ -1,26 +1,35 @@
-CC        := cc
-CFLAGS    := -std=c11 \
-						 -Wall -Wextra -Wpedantic \
-						 -O3 \
+CC       ?= gcc
+MODE     ?= release
+CPPFLAGS += -Iinclude
+CFLAGS   += -std=c11 -Wall -Wextra -Wpedantic
+LDLIBS   += -lm
+
+ifeq ($(MODE),debug)
+	CFLAGS += -Og -g3 \
+						-fno-omit-frame-pointer
+else ifeq ($(MODE),release)
+	CFLAGS  += -O3 \
+						 -DNDEBUG \
 						 -flto \
 						 -fomit-frame-pointer \
 						 -ffast-math \
 						 -fno-math-errno \
 						 -funroll-loops \
 						 -ffp-contract=fast \
-						 -march=native -mtune=native \
-						 -Iinclude
-LDFLAGS   := -flto
-LDLIBS    := -lm
+						 -march=native -mtune=native
+	LDFLAGS += -flto
+else
+	$(error invalid MODE $(MODE), use `debug` or `release`.)
+endif
 
-SRC_DIR   := ./src
-BUILD_DIR := ./build
+SRC_DIR   := src
+BUILD_DIR := build/$(MODE)
 
 SRCS      := $(wildcard $(SRC_DIR)/*.c)
 OBJS      := $(SRCS:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
 DEPS      := $(OBJS:.o=.d)
 
-TARGET    := $(BUILD_DIR)/breakdown
+TARGET    ?= $(BUILD_DIR)/breakdown
 
 all: $(TARGET)
 
