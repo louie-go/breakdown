@@ -1,11 +1,13 @@
 .DEFAULT_GOAL = all
 
-CC        = gcc
-BUILD    ?= debug
-CPPFLAGS += -Iinclude -Igenerated
-CFLAGS   += -std=c11 -Wall -Wextra
-LDFLAGS  +=
-LDLIBS   +=
+CC          = gcc
+SHDC       ?= sokol-shdc
+BUILD      ?= debug
+SHDCFLAGS  += --slang glsl430
+CPPFLAGS   += -Iinclude -Igenerated
+CFLAGS     += -std=c11 -Wall -Wextra
+LDFLAGS    +=
+LDLIBS     +=
 
 PLATFORM ?= windows
 ifeq ($(PLATFORM),linux)
@@ -44,12 +46,17 @@ else
 	$(error invalid BUILD $(BUILD), use `debug` or `release`.)
 endif
 
-SRC_DIR   := src
-BUILD_DIR := build/$(BUILD)
+SRC_DIR       := src
+BUILD_DIR     := build/$(BUILD)
+SHADER_DIR    := shaders
+GENERATED_DIR := generated
 
-SRCS      := $(wildcard $(SRC_DIR)/*.c)
-OBJS      := $(SRCS:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
-DEPS      := $(OBJS:.o=.d)
+SRCS := $(wildcard $(SRC_DIR)/*.c)
+OBJS := $(SRCS:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
+DEPS := $(OBJS:.o=.d)
+
+SHADERS        := ${wildcard $(SHADER_DIR)/*.glsl}
+SHADER_HEADERS := $(SHADERS:$(SHADER_DIR)/%.glsl=$(GENERATED_DIR)/%.glsl.h)
 
 TARGET    ?= $(BUILD_DIR)/breakdown
 
@@ -60,6 +67,14 @@ $(TARGET): $(OBJS) | $(BUILD_DIR)
 
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c -o $@ $<
+
+$(GENERATED_DIR)/%.glsl.h: $(SHADER_DIR)/%.glsl | $(GENERATED_DIR)
+	$(SHDC) --input $< --output $@ $(SHDCFLAGS)
+
+$(GENERATED_DIR):
+	mkdir -p $@
+
+$(OBJS): | $(SHADER_HEADERS)
 
 $(BUILD_DIR):
 	mkdir -p $@
