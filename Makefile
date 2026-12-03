@@ -1,6 +1,6 @@
 CC       ?= gcc
 MODE     ?= debug
-CPPFLAGS += -Iinclude
+CPPFLAGS += -Iinclude -Igenerated
 CFLAGS   += -std=c11 -Wall -Wextra -Wpedantic
 LDLIBS   += -lm
 
