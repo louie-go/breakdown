@@ -28,8 +28,7 @@ else ifeq ($(PLATFORM),windows)
 endif
 
 ifeq ($(BUILD),debug)
-	CFLAGS += -DSOKOL_DEBUG \
-						-Og -g3 \
+	CFLAGS += -Og -g3 \
 						-fno-omit-frame-pointer \
 						-Werror
 else ifeq ($(BUILD),release)
