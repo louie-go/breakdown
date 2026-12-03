@@ -15,8 +15,7 @@ else ifeq ($(MODE),release)
 						 -ffast-math \
 						 -fno-math-errno \
 						 -funroll-loops \
-						 -ffp-contract=fast \
-						 -march=native -mtune=native
+						 -ffp-contract=fast
 	LDFLAGS += -flto
 else
 	$(error invalid MODE $(MODE), use `debug` or `release`.)
