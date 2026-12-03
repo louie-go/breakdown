@@ -1,4 +1,5 @@
 .DEFAULT_GOAL = all
+.DELETE_ON_ERROR:
 
 CC          = gcc
 SHDC       ?= sokol-shdc
