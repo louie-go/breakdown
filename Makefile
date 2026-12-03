@@ -3,7 +3,7 @@
 CC        = gcc
 BUILD    ?= debug
 CPPFLAGS += -Iinclude -Igenerated
-CFLAGS   += -std=c11 -Wall -Wextra -Wpedantic
+CFLAGS   += -std=c11 -Wall -Wextra
 LDFLAGS  +=
 LDLIBS   +=
 
