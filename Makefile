@@ -14,7 +14,7 @@ ifeq ($(PLATFORM),linux)
 	CPPFLAGS  += -D_GNU_SOURCE
 	CFLAGS    += -DSOKOL_GLCORE -pthread
 	LDFLAGS   += -pthread
-	LDLIBS    += -lX11 -lXi -lXcursor -lGL -ldl
+	LDLIBS    += -lX11 -lXi -lXcursor -lGL -ldl -lm
 else ifeq ($(PLATFORM),darwin)
 	CFLAGS  += -DSOKOL_METAL
 	LDLIBS  += -framework Cocoa \
@@ -23,8 +23,8 @@ else ifeq ($(PLATFORM),darwin)
 						 -framework MetalKit \
 						 -framework AudioToolbox
 else ifeq ($(PLATFORM),windows)
-	CFLAGS += -DSOKOL_D3D11
-	LDLIBS += -lkernel32 -luser32 -lgdi32 -lshell32 -lole32 -ld3d11 -ldxgi
+	CFLAGS += -DSOKOL_D3D11 -mwin32
+	LDLIBS += -lkernel32 -luser32 -lgdi32 -lshell32 -ld3d11 -ldxgi
 endif
 
 ifeq ($(BUILD),debug)
