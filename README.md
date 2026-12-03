@@ -12,8 +12,15 @@ This is why I decided to switch to a Doom-style BSP and renderer which will also
 ## Compiling
 
 To compile the entire project, simply:
-```
-MODE=release make
+```bash
+# windows
+PLATFORM=windows MODE=release make
+
+# macos
+PLATFORM=darwin  MODE=release make
+
+# linux
+PLATFORM=linux   MODE=release make
 ```
 
 ## To-do
