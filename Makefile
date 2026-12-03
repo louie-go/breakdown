@@ -1,12 +1,38 @@
-CC       ?= gcc
-MODE     ?= debug
+.DEFAULT_GOAL = all
+
+CC        = gcc
+BUILD    ?= debug
 CPPFLAGS += -Iinclude -Igenerated
 CFLAGS   += -std=c11 -Wall -Wextra -Wpedantic
+LDFLAGS  +=
+LDLIBS   +=
 
-ifeq ($(MODE),debug)
-	CFLAGS += -Og -g3 \
-						-fno-omit-frame-pointer
-else ifeq ($(MODE),release)
+ifndef PLATFORM
+	PLATFORM=linux
+endif
+ifeq ($(PLATFORM),linux)
+	CPPFLAGS  += -D_GNU_SOURCE
+	CFLAGS    += -DSOKOL_GLCORE -pthread
+	LDFLAGS   += -pthread
+	LDLIBS    += -lX11 -lXi -lXcursor -lGL -ldl
+else ifeq ($(PLATFORM),darwin)
+	CFLAGS  += -DSOKOL_METAL
+	LDLIBS  += -framework Cocoa \
+						 -framework QuartzCore \
+						 -framework Metal \
+						 -framework MetalKit \
+						 -framework AudioToolbox
+else ifeq ($(PLATFORM),windows)
+	CFLAGS += -DSOKOL_D3D11
+	LDLIBS += -lgdi32 -lshell32 -lole32 -luuid -lwinmm
+endif
+
+ifeq ($(BUILD),debug)
+	CFLAGS += -DSOKOL_DEBUG \
+						-Og -g3 \
+						-fno-omit-frame-pointer \
+						-Werror
+else ifeq ($(BUILD),release)
 	CFLAGS  += -O3 \
 						 -DNDEBUG \
 						 -flto \
@@ -18,11 +44,11 @@ else ifeq ($(MODE),release)
 						 -march=native -mtune=native
 	LDFLAGS += -flto
 else
-	$(error invalid MODE $(MODE), use `debug` or `release`.)
+	$(error invalid BUILD $(BUILD), use `debug` or `release`.)
 endif
 
 SRC_DIR   := src
-BUILD_DIR := build/$(MODE)
+BUILD_DIR := build/$(BUILD)
 
 SRCS      := $(wildcard $(SRC_DIR)/*.c)
 OBJS      := $(SRCS:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
@@ -33,17 +59,17 @@ TARGET    ?= $(BUILD_DIR)/breakdown
 all: $(TARGET)
 
 $(TARGET): $(OBJS) | $(BUILD_DIR)
-	@$(CC) $(LDFLAGS) -o $@ $^
+	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
-	@$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c -o $@ $<
+	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c -o $@ $<
 
 $(BUILD_DIR):
-	@mkdir -p $@
+	mkdir -p $@
 
 -include $(DEPS)
 
 clean:
-	@rm -rf $(BUILD_DIR)
+	rm -rf $(BUILD_DIR)
 
 .PHONY: all clean
