@@ -4,7 +4,6 @@
 CC          = gcc
 SHDC       ?= sokol-shdc
 BUILD      ?= debug
-SHDCFLAGS  ?= --slang glsl430
 CPPFLAGS   ?= -Iinclude -Igenerated
 CFLAGS     ?= -std=c11 -Wall -Wextra
 LDFLAGS    ?=
@@ -16,6 +15,7 @@ ifeq ($(PLATFORM),linux)
 	CFLAGS    += -DSOKOL_GLCORE -pthread
 	LDFLAGS   += -pthread
 	LDLIBS    += -lX11 -lXi -lXcursor -lGL -ldl -lm
+	SHDCFLAGS ?= --slang glsl430
 else ifeq ($(PLATFORM),darwin)
 	CFLAGS  += -DSOKOL_METAL
 	LDLIBS  += -framework Cocoa \
@@ -23,9 +23,11 @@ else ifeq ($(PLATFORM),darwin)
 						 -framework Metal \
 						 -framework MetalKit \
 						 -framework AudioToolbox
+	SHDCFLAGS ?= --slang metal_macos
 else ifeq ($(PLATFORM),windows)
 	CFLAGS += -DSOKOL_D3D11 -mwin32
 	LDLIBS += -lkernel32 -luser32 -lgdi32 -lshell32 -ld3d11 -ldxgi
+	SHDCFLAGS ?= --slang hlsl5
 endif
 
 ifeq ($(BUILD),debug)
