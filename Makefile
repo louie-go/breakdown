@@ -8,14 +8,13 @@ CPPFLAGS   ?= -Iinclude -Igenerated
 CFLAGS     ?= -std=c11 -Wall -Wextra
 LDFLAGS    ?=
 LDLIBS     ?=
+SHDCFLAGS  ?= --slang glsl430:metal_macos:hlsl5
 
 PLATFORM ?= windows
-ifeq ($(PLATFORM),linux)
-	CPPFLAGS  += -D_GNU_SOURCE
-	CFLAGS    += -DSOKOL_GLCORE -pthread
-	LDFLAGS   += -pthread
-	LDLIBS    += -lX11 -lXi -lXcursor -lGL -ldl -lm
-	SHDCFLAGS ?= --slang glsl430
+ifeq ($(PLATFORM),windows)
+	CFLAGS += -DSOKOL_D3D11 -mwin32
+	LDLIBS += -lkernel32 -luser32 -lgdi32 -lshell32 -ld3d11 -ldxgi
+	SHDCFLAGS ?= --slang hlsl5
 else ifeq ($(PLATFORM),darwin)
 	CFLAGS  += -DSOKOL_METAL
 	LDLIBS  += -framework Cocoa \
@@ -24,10 +23,12 @@ else ifeq ($(PLATFORM),darwin)
 						 -framework MetalKit \
 						 -framework AudioToolbox
 	SHDCFLAGS ?= --slang metal_macos
-else ifeq ($(PLATFORM),windows)
-	CFLAGS += -DSOKOL_D3D11 -mwin32
-	LDLIBS += -lkernel32 -luser32 -lgdi32 -lshell32 -ld3d11 -ldxgi
-	SHDCFLAGS ?= --slang hlsl5
+else ifeq ($(PLATFORM),linux)
+	CPPFLAGS  += -D_GNU_SOURCE
+	CFLAGS    += -DSOKOL_GLCORE -pthread
+	LDFLAGS   += -pthread
+	LDLIBS    += -lX11 -lXi -lXcursor -lGL -ldl -lm
+	SHDCFLAGS ?= --slang glsl430
 endif
 
 ifeq ($(BUILD),debug)
