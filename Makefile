@@ -5,7 +5,7 @@ CC          = gcc
 SHDC       ?= sokol-shdc
 BUILD      ?= debug
 CPPFLAGS   ?= -Iinclude -Igenerated
-CFLAGS     ?= -std=c11 -Wall -Wextra
+CFLAGS     ?= -std=c23 -Wall -Wextra
 LDFLAGS    ?=
 LDLIBS     ?=
 SHDCFLAGS  ?= --slang glsl430:metal_macos:hlsl5
@@ -16,7 +16,7 @@ ifeq ($(PLATFORM),windows)
 	LDLIBS += -lkernel32 -luser32 -lgdi32 -lshell32 -ld3d11 -ldxgi
 	SHDCFLAGS ?= --slang hlsl5
 else ifeq ($(PLATFORM),darwin)
-	CFLAGS  += -DSOKOL_METAL
+	CFLAGS  += -DSOKOL_METAL -x objective-c
 	LDLIBS  += -framework Cocoa \
 						 -framework QuartzCore \
 						 -framework Metal \
